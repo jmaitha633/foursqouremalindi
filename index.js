@@ -54,7 +54,19 @@ async function adminRoute(req,env,path) {
 async function publicRoute(req,env,path) {
  if(req.method==='GET' && path==='/api/public') {const [verse,events,announcements,media,live]=await Promise.all([
   env.DB.prepare('SELECT verse_text,reference FROM cw_verses WHERE active=1 ORDER BY id DESC LIMIT 1').first(),
-  env.DB.prepare("SELECT id,title,event_date,event_time,location,description FROM cw_events WHERE published=1 AND event_date >= date('now') ORDER BY event_date LIMIT 30").all(),
+  env.DB.prepare(`SELECT id,title,event_date,event_time,location,description FROM cw_events
+    WHERE published=1 AND (
+      CASE
+        WHEN event_date GLOB '[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]'
+          THEN substr(event_date,7,4)||'-'||substr(event_date,1,2)||'-'||substr(event_date,4,2)
+        ELSE event_date
+      END
+    ) >= date('now')
+    ORDER BY CASE
+      WHEN event_date GLOB '[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]'
+        THEN substr(event_date,7,4)||'-'||substr(event_date,1,2)||'-'||substr(event_date,4,2)
+      ELSE event_date
+    END LIMIT 30`).all(),
   env.DB.prepare('SELECT id,title,body,created_at FROM cw_announcements WHERE published=1 ORDER BY id DESC LIMIT 30').all(),
   env.DB.prepare('SELECT id,secure_url,url,resource_type AS media_type,format,title,description,created_at FROM cw_media WHERE published=1 ORDER BY id DESC LIMIT 80').all(),
   env.DB.prepare("SELECT setting_value FROM cw_settings WHERE setting_key='youtube_live_url'").first()
