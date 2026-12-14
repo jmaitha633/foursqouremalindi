@@ -44,3 +44,37 @@ Deployment target: Cloudflare Worker + static assets + D1
 - Production desktop/mobile browser testing was not performed.
 
 Do not treat the unchecked production steps as completed. Follow the README deployment checklist and test against your actual Cloudflare environment before announcing the upgraded site.
+
+
+## Follow-up repair made to this ZIP
+
+- Fixed the Cloudinary upload-signature mismatch: the Worker now includes
+  `allowed_formats` in the signature calculation and returns the exact same value
+  for the browser upload request. The previous code returned no value while the
+  admin browser attempted to append it to the Cloudinary form.
+- Expanded `npm run check` to syntax-check `src/cloudinary.js`.
+- Added a smoke test that independently recalculates and verifies the Cloudinary
+  signature against the returned upload parameters.
+- Removed the competing `wrangler.toml`; `wrangler.jsonc` is the single active
+  Wrangler configuration.
+- Moved the conflicting, unselected `migrations/` directory under
+  `legacy/migrations-unselected/`. `migrations-v2/` remains the only active
+  migration directory.
+- Simplified the read-only D1 inspection SQL so it can be run before the new
+  `cw_` tables exist.
+
+## Follow-up checks performed
+
+- `npm run check`: passed.
+- `npm test`: passed, including the Cloudinary allowed-format signature check.
+- Executed `migrations-v2/0001_church_content.sql` in a fresh SQLite database:
+  all eight expected `cw_` tables were created.
+
+## Remaining production-only work
+
+- Back up and inspect the live D1 database before applying the additive migration.
+- Existing records in legacy tables are not automatically copied to the new `cw_`
+  tables; a data-copy migration requires inspection of the actual live schemas.
+- Configure the four Worker production secrets and verify the actual Cloudinary
+  account credentials.
+- Deploy to Cloudflare and test real login, upload, deletion and public rendering.

@@ -8,7 +8,7 @@ This package upgrades the existing `jmaitha633/christ-worship-healing-ministries
 - Username/password administrator portal at `/admin.html`.
 - Signed, expiring HMAC-SHA256 session cookie backed by revocable D1 session records; HttpOnly, Secure and SameSite=Strict; logout revokes the D1 record and clears the cookie.
 - Authenticated administrator APIs for dashboard, events, announcements, Bible verse, live-stream URL, Cloudinary signing, media registration, updates and deletion.
-- Cloudinary signed direct browser uploads with signed allowed-format restrictions and server-side asset verification against Cloudinary's Admin API; the API secret remains in the Worker secret `CLOUDINARY_URL`.
+- Cloudinary signed direct browser uploads with the exact allowed-format parameter included in the signature, plus server-side asset verification and deletion; the API secret remains in the Worker secret `CLOUDINARY_URL`.
 - Additive D1 schema in `migrations-v2/`. New tables use `cw_` prefixes so the old schema is not dropped or overwritten.
 
 ## Required Cloudflare secrets
@@ -24,7 +24,7 @@ npx wrangler secret put CLOUDINARY_URL
 
 Use `CHRISTWORSHIPMALINDI` for `ADMIN_USERNAME`. Choose a unique password of at least 16 characters. Generate `ADMIN_SESSION_SECRET` from a cryptographically secure random value of at least 32 bytes, for example `openssl rand -hex 32`. `CLOUDINARY_URL` must be the existing Cloudinary API URL in the format `cloudinary://API_KEY:API_SECRET@e2vgqurg`; enter it only at the secret prompt. Do not paste it into GitHub, this README, frontend code, or logs.
 
-The browser receives only the Cloudinary cloud name, API key, timestamp, upload folder, public ID and one-time signature. It never receives the API secret.
+The browser receives only the Cloudinary cloud name, API key, timestamp, upload folder, public ID, allowed file formats and one-time signature. It never receives the API secret.
 
 ## D1 migration
 

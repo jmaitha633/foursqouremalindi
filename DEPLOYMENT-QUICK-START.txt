@@ -1,7 +1,40 @@
-1. Back up your GitHub repository.
-2. Upload the contents of this folder to the repository root on main.
-3. In Cloudflare Worker settings, add secrets ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_SESSION_SECRET and CLOUDINARY_URL.
-4. Set ADMIN_USERNAME to CHRISTWORSHIPMALINDI; use a strong private password; generate ADMIN_SESSION_SECRET with openssl rand -hex 32.
-5. Apply migrations: npx wrangler d1 migrations apply church-ministry-db --remote
-6. Deploy: npm install && npx wrangler deploy
-7. Test /admin.html, create a test event, and upload a small test image.
+CHRIST WORSHIP & HEALING MINISTRIES — SAFE DEPLOYMENT CHECKLIST
+
+This ZIP is a prepared source-code update. It has NOT been deployed to Cloudflare,
+and no production database or Cloudinary account was changed from this workspace.
+
+1. Back up the GitHub repository and export/back up the Cloudflare D1 database.
+2. Confirm the Cloudflare Worker still uses database church-ministry-db and the
+   D1 binding named DB. Do not create a new database.
+3. Review READ-ONLY-CHECKS.sql in the D1 console first. Save its output.
+4. Confirm wrangler.jsonc points to the correct existing database ID and uses
+   migrations-v2. This package uses that folder only; legacy migration files
+   are archived and must not be applied.
+5. From this project folder, run:
+      npm install
+      npm run check
+      npm test
+6. Set these as Cloudflare Worker Production secrets (never put values in GitHub):
+      ADMIN_USERNAME
+      ADMIN_PASSWORD
+      ADMIN_SESSION_SECRET
+      CLOUDINARY_URL
+   ADMIN_SESSION_SECRET must be a random secret of at least 32 bytes.
+   CLOUDINARY_URL is the private cloudinary://API_KEY:API_SECRET@CLOUD_NAME value.
+7. Only after backup and confirming the target database, apply the additive schema:
+      npx wrangler d1 migrations apply church-ministry-db --remote
+   This creates cw_ tables. It does not delete or alter legacy tables.
+   Existing records in legacy tables are NOT automatically copied into cw_ tables.
+8. Deploy:
+      npx wrangler deploy
+9. Test the public homepage and /admin.html. Verify login/logout, event,
+   announcement, verse and livestream updates, prayer/member submissions,
+   image upload, video upload, media display and deletion.
+
+IMPORTANT:
+- Do not paste secrets into chat, source files, or GitHub.
+- Do not run DROP, DELETE, reset, or old 0001 migrations.
+- If existing church content is stored in legacy tables, inspect the live schemas
+  and row counts before planning a separate, reviewed data-copy migration.
+- A successful local test does not prove the production Worker, D1, or Cloudinary
+  credentials are configured correctly.
