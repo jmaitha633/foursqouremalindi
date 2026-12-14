@@ -1,0 +1,22 @@
+CHRIST WORSHIP AND HEALING MINISTRIES — WEBSITE UPDATE
+
+This ZIP contains the complete project with a focused set of corrections.
+
+Included changes:
+1. Fixed the public D1 media query: cw_media does not have a column named `url`; the Worker now selects secure_url and resource_type and maps those fields for the public website. This previously could make the entire /api/public request fail.
+2. Updated the public contact configuration to WhatsApp +254 724 685 946.
+3. Updated the YouTube channel configuration to https://www.youtube.com/@FoursquareMALINDI and made the channel/live buttons use that configured URL by default.
+4. Updated the fallback daily verse to Psalm 147:3 (KJV). An active verse published from the admin portal still takes precedence.
+5. Kept public/admin page files, admin authentication/session code, Cloudinary integration, D1 database name and ID, and existing migrations.
+
+IMPORTANT DEPLOYMENT SAFETY:
+- This package does not contain a database export and does not alter your live D1 database.
+- Do not run migrations as part of this focused update. Your existing D1 database already has the cw_ tables.
+- Keep Cloudflare production secrets configured; never add passwords or CLOUDINARY_URL to GitHub.
+- Preserve the existing admin portal and database binding when applying these files.
+- Test /api/public, admin login, event/announcement publishing, and media uploads after deployment.
+
+Project entry: src/index.js
+Static website and admin portal: public/
+D1 binding: DB
+Database: church-ministry-db

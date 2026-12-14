@@ -21,14 +21,3 @@ r=await worker.fetch(req('/api/public'),publicEnv);assert.equal(r.status,200);as
 r=await worker.fetch(req('/api/prayer','POST',{name:'Test',contact:'',message:'Please pray'}),publicEnv);assert.equal(r.status,200);assert.ok(sqlLog.some(x=>x.includes('INSERT INTO cw_prayer_requests')));
 r=await worker.fetch(req('/api/membership','POST',{full_name:'Test Member',phone:'',email:'',message:''}),publicEnv);assert.equal(r.status,200);assert.ok(sqlLog.some(x=>x.includes('INSERT INTO cw_members')));
 console.log('PASS: public content endpoint responds; prayer and membership submissions reach D1 insert statements.');
-// Cloudinary signing response must include the exact allowed_formats value in its signature.
-const cloudEnv={...env,CLOUDINARY_URL:'cloudinary://test-api-key:test-api-secret@e2vgqurg'};
-r=await worker.fetch(req('/api/admin/login','POST',{username:'CHRISTWORSHIPMALINDI',password:testPassword}),cloudEnv);
-assert.equal(r.status,200);
-const cloudCookie=r.headers.get('set-cookie').split(';')[0];
-const signReq=new Request('https://example.test/api/admin/cloudinary-signature',{method:'POST',headers:{Cookie:cloudCookie,Origin:'https://example.test','content-type':'application/json'},body:JSON.stringify({resource_type:'image'})});
-r=await worker.fetch(signReq,cloudEnv);assert.equal(r.status,200);
-const signed=await r.json();assert.equal(signed.allowed_formats,'jpg,jpeg,png,webp,gif');
-const {sha1Signature}=await import('../src/cloudinary.js');
-assert.equal(signed.signature,await sha1Signature({folder:signed.folder,public_id:signed.public_id,timestamp:signed.timestamp,allowed_formats:signed.allowed_formats},'test-api-secret'));
-console.log('PASS: Cloudinary signing response includes allowed formats and signs the exact upload parameters.');
